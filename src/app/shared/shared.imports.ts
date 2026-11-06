@@ -16,6 +16,11 @@ import {MatCardModule} from '@angular/material/card';
 import {MatRadioModule} from '@angular/material/radio';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
+import {MatSelectModule} from '@angular/material/select';
+// Calendario (datepicker) y checkboxes para los formularios de alumnos y maestros
+import {MatDatepickerModule} from '@angular/material/datepicker';
+import {MatNativeDateModule} from '@angular/material/core';
+import {MatCheckboxModule} from '@angular/material/checkbox';
 
 /* =========================
   ngx-mask (inputs de código)
@@ -47,6 +52,10 @@ export const SHARED_IMPORTS = [
   MatInputModule,
   MatFormFieldModule,
   MatRadioModule,
+  MatDatepickerModule,
+  MatNativeDateModule,
+  MatCheckboxModule,
+  MatSelectModule,
   /* ngx-mask */
   NgxMaskDirective,
   NgxMaskPipe

@@ -19,31 +19,39 @@ export interface DatosAdministrador {
 }
 // Interfaz datos de usuario de maestro
 export interface DatosMaestro {
-  id: number;
-  id_trabajador: number;
+  id?: number;
+  rol: string;
+  id_trabajador: string;
   first_name: string;
   last_name: string;
   email: string;
-  fecha_nacimiento: string;
+  password: string;
+  confirmar_password: string;
+  // El calendario (datepicker) trabaja con objetos Date, por eso aceptamos Date o string
+  fecha_nacimiento: Date | string;
   telefono: string;
   rfc: string;
   cubiculo: string;
   area_investigacion: number;
+  // Arreglo con los nombres de las materias que seleccionó el maestro (checkbox)
+  materias_json: string[];
 }
 
 // Interfaz datos de usuario de alumno
 export interface DatosAlumno {
-  id: number;
-  matricula: number;
+  id?: number;
+  rol: string;
+  matricula: string;
   first_name: string;
   last_name: string;
   email: string;
-  fecha_nacimiento: string;
+  password: string;
+  confirmar_password: string;
+  // El calendario (datepicker) trabaja con objetos Date, por eso aceptamos Date o string
+  fecha_nacimiento: Date | string;
   curp: string;
   rfc: string;
   edad: number;
   telefono: string;
   ocupacion: string;
 }
-
-

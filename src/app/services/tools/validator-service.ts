@@ -79,4 +79,17 @@ export class ValidatorService {
     const pat = new RegExp('^([A-Za-zÑñáéíóúÁÉÍÓÚ ]+)$');
     return pat.test(input);
   }
+
+  //Calcula la edad (años cumplidos) a partir de una fecha de nacimiento
+  edadDesdeFecha(input: any): number {
+    const nacimiento = new Date(input);
+    const hoy = new Date();
+    let edad = hoy.getFullYear() - nacimiento.getFullYear();
+    const mes = hoy.getMonth() - nacimiento.getMonth();
+    // Si todavía no llega su cumpleaños este año, se resta un año
+    if (mes < 0 || (mes === 0 && hoy.getDate() < nacimiento.getDate())) {
+      edad--;
+    }
+    return edad;
+  }
 }
