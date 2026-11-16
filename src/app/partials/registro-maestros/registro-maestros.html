@@ -112,6 +112,15 @@
         <div class="invalid-feedback">{{ errors.fecha_nacimiento }}</div>
       }
 
+      <!-- Edad -->
+      <mat-form-field class="mat-input" appearance="outline">
+        <mat-label>Edad</mat-label>
+        <input matInput [(ngModel)]="maestro.edad" mask="00" name="edad" placeholder="Escribe edad" />
+      </mat-form-field>
+      @if (errors.edad) {
+        <div class="invalid-feedback">{{ errors.edad }}</div>
+      }
+
       <mat-form-field class="mat-input" appearance="outline">
         <mat-label>Teléfono</mat-label>
         <input
@@ -157,6 +166,9 @@
           }
         </mat-select>
       </mat-form-field>
+      @if (errors.area_investigacion) {
+        <div class="invalid-feedback">{{ errors.area_investigacion }}</div>
+      }
 
       <!-- Lista de materias a impartir (checkbox) -->
       <div class="section-materias">
@@ -174,8 +186,8 @@
           }
         </div>
       </div>
-      @if (errors.materias_json) {
-        <div class="invalid-feedback">{{ errors.materias_json }}</div>
+      @if (errors.materias_array) {
+        <div class="invalid-feedback">{{ errors.materias_array }}</div>
       }
 
       <div class="section-buttons">

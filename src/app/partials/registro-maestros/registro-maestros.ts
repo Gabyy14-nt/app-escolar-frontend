@@ -4,6 +4,7 @@ import { Location } from '@angular/common';
 import { MaestrosService } from '../../services/maestros-service';
 //Importar la interfaz de datos del maestro
 import { DatosMaestro } from '../../interfaces/usuarios.interfaces';
+import { NotificationService } from '../../services/tools/notification-service';
 
 @Component({
   selector: 'app-registro-maestros',
@@ -21,6 +22,8 @@ export class RegistroMaestros implements OnInit {
   private location = inject(Location);
   //Inyectar el servicio de maestros para poder registrar y actualizar los datos del maestro
   private maestrosService = inject(MaestrosService);
+  //Inyectar el servicio de notificaciones para mostrar mensajes al usuario
+  private notificationService = inject(NotificationService);
 
   //Declarar las variables para el formulario de registro
   public maestro: any = {};
@@ -69,6 +72,7 @@ export class RegistroMaestros implements OnInit {
   ngOnInit(): void {
     //Se inicializa el objeto maestro con el esquema vacío del servicio de maestros
     this.maestro = this.maestrosService.esquemaMaestro();
+    this.maestro.rol = this.rol;
     console.log('Datos del maestro:', this.maestro);
   }
 
@@ -108,12 +112,30 @@ export class RegistroMaestros implements OnInit {
       return;
     }
 
-    //Lógica para registrar o actualizar los datos del maestro
+    // Validar que las contraseñas coincidan
+    if (this.maestro.password !== this.maestro.confirmar_password) {
+      this.errors['confirmar_password'] = 'Las contraseñas no coinciden';
+      this.notificationService.error('Las contraseñas no coinciden');
+      this.maestro.password = '';
+      this.maestro.confirmar_password = '';
+      return;
+    }
+
     // La fecha se convierte a texto (AAAA-MM-DD) que es el formato que espera el backend
     const datos = { ...this.maestro, fecha_nacimiento: this.formatearFecha(this.maestro.fecha_nacimiento) };
     console.log('Datos listos para enviar:', datos);
-    // TODO: Aquí se debe implementar la lógica para registrar o actualizar los datos del maestro en el backend, utilizando el servicio de maestros.
-
+    
+    //Lógica para registrar o actualizar los datos del maestro
+    this.maestrosService.registrarMaestro(datos).subscribe(
+      (response) => {
+        console.log('Respuesta del backend:', response);
+        this.notificationService.success('Maestro registrado correctamente');
+        this.regresar();
+      }, (error) => {
+        console.error('Error al registrar el maestro:', error);
+        this.notificationService.error('Error al registrar el maestro');
+      }
+    )
   }
 
   public actualizar(){
@@ -133,22 +155,22 @@ export class RegistroMaestros implements OnInit {
   public checkboxChange(event: any) {
     if (event.checked) {
       // Si se marcó, se agrega la materia al arreglo
-      this.maestro.materias_json.push(event.source.value);
+      this.maestro.materias_array.push(event.source.value);
     } else {
       // Si se desmarcó, se busca en el arreglo y se elimina
-      this.maestro.materias_json.forEach((materia: string, i: number) => {
+      this.maestro.materias_array.forEach((materia: string, i: number) => {
         if (materia == event.source.value) {
-          this.maestro.materias_json.splice(i, 1);
+          this.maestro.materias_array.splice(i, 1);
         }
       });
     }
-    console.log('Array materias:', this.maestro.materias_json);
+    console.log('Array materias:', this.maestro.materias_array);
   }
 
   // Revisa si una materia ya está seleccionada para mostrar el checkbox marcado
   public revisarSeleccion(nombre: string) {
-    if (this.maestro.materias_json) {
-      const busqueda = this.maestro.materias_json.find((element: string) => element == nombre);
+    if (this.maestro.materias_array) {
+      const busqueda = this.maestro.materias_array.find((element: string) => element == nombre);
       return busqueda != undefined;
     } else {
       return false;
@@ -156,14 +178,12 @@ export class RegistroMaestros implements OnInit {
   }
 
   public soloLetras(event: KeyboardEvent): void {
-    const charCode = event.key.charCodeAt(0);
+    // Permite letras (con acentos, ñ y ü) y espacios
+    const regex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]$/;
 
-    if (
-      !(charCode >= 65 && charCode <= 90) &&
-      !(charCode >= 97 && charCode <= 122) &&
-      charCode !== 32
-    ) {
+    if (!regex.test(event.key)) {
       event.preventDefault();
     }
   }
+
 }

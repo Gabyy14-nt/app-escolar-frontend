@@ -4,6 +4,8 @@ import { AuthService } from './auth-service';
 import { ErrorsService } from './tools/errors-service';
 import { ValidatorService } from './tools/validator-service';
 import { DatosMaestro } from '../interfaces/usuarios.interfaces';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -34,11 +36,12 @@ export class MaestrosService {
       password: '',
       confirmar_password: '',
       fecha_nacimiento: '',
+      edad: 0,
       telefono: '',
       rfc: '',
       cubiculo: '',
       area_investigacion: 0,
-      materias_json: []
+      materias_array: []
     };
   }
 
@@ -77,9 +80,6 @@ export class MaestrosService {
 
       if(!this.validatorService.required(data["confirmar_password"])){
         error["confirmar_password"] = this.errorService.required;
-      }else if(data["password"] !== data["confirmar_password"]){
-        // Si ambos campos tienen valor, verificamos que sean iguales
-        error["confirmar_password"] = "Las contraseñas no coinciden";
       }
     }
 
@@ -91,6 +91,16 @@ export class MaestrosService {
     }else if(this.validatorService.edadDesdeFecha(data["fecha_nacimiento"]) < 18){
       // Con la fecha de nacimiento se revisa que sea mayor de edad
       error["fecha_nacimiento"] = "Debes ser mayor o igual a 18 años";
+    }
+
+    if(!this.validatorService.required(data["edad"])){
+      error["edad"] = this.errorService.required;
+    }else if(!this.validatorService.numeric(data["edad"])){
+      error["edad"] = "El formato es solo números";
+    }else if(data["edad"]<18){
+      error["edad"] = "La edad debe ser mayor o igual a 18";
+    }else if(!error["fecha_nacimiento"] && Number(data["edad"]) !== this.validatorService.edadDesdeFecha(data["fecha_nacimiento"])){
+      error["edad"] = "La edad no coincide con la fecha de nacimiento";
     }
 
     if(!this.validatorService.required(data["telefono"])){
@@ -111,16 +121,25 @@ export class MaestrosService {
       error["cubiculo"] = this.errorService.required;
     }
 
-    if(!this.validatorService.required(data["area_investigacion"])){
+    // El área viene de la lista desplegable como número; 0 significa que no se ha elegido ninguna opción
+    if(!this.validatorService.required(data["area_investigacion"]) || data["area_investigacion"] === 0){
       error["area_investigacion"] = this.errorService.required;
     }
 
-    // Es un número que viene de la lista desplegable; 0 significa que no se ha elegido ninguna opción
-    if(!data["area_investigacion"]){
-      error["area_investigacion"] = this.errorService.required;
+    // Debe haber al menos una materia seleccionada
+    if (!data["materias_array"] || data["materias_array"].length === 0) {
+      error["materias_array"] = "Selecciona al menos una materia";
     }
 
     //Return JSON con los errores encontrados, si no hay errores el JSON estará vacío
     return error;
+  }
+
+  
+  // Método para registrar un nuevo maestro en la base de datos
+  // Creamos la función con la endpoint de la API y el método POST para enviar los datos del maestro al backend
+  public registrarMaestro(data: DatosMaestro): Observable<any> {
+    // Llamada al endpoint de la API directamente en el return para registrar un nuevo maestro
+    return this.http.post<any>(`${environment.url_api}/maestros/`, data, { headers: this.getAuthHeaders() });
   }
 }

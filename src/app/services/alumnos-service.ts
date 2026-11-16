@@ -4,6 +4,8 @@ import { AuthService } from './auth-service';
 import { ErrorsService } from './tools/errors-service';
 import { ValidatorService } from './tools/validator-service';
 import { DatosAlumno } from '../interfaces/usuarios.interfaces';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -77,9 +79,6 @@ export class AlumnosService {
 
       if(!this.validatorService.required(data["confirmar_password"])){
         error["confirmar_password"] = this.errorService.required;
-      }else if(data["password"] !== data["confirmar_password"]){
-        // Si ambos campos tienen valor, verificamos que sean iguales
-        error["confirmar_password"] = "Las contraseñas no coinciden";
       }
     }
 
@@ -132,5 +131,12 @@ export class AlumnosService {
 
     //Return JSON con los errores encontrados, si no hay errores el JSON estará vacío
     return error;
+  }
+
+  // Método para registrar un nuevo alumno en la base de datos
+  // Creamos la función con la endpoint de la API y el método POST para enviar los datos del alumno al backend
+  public registrarAlumno(data: DatosAlumno): Observable<any> {
+    // Llamada al endpoint de la API directamente en el return para registrar un nuevo alumno
+    return this.http.post<any>(`${environment.url_api}/alumnos/`, data, { headers: this.getAuthHeaders() });
   }
 }

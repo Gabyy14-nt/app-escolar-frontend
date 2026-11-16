@@ -4,6 +4,7 @@ import { Location } from '@angular/common';
 import { AdministradoresService } from '../../services/administradores-service';
 //Importar la interfaz de datos del administrador
 import { DatosAdministrador } from '../../interfaces/usuarios.interfaces';
+import { NotificationService } from '../../services/tools/notification-service';
 
 @Component({
   selector: 'app-registro-admin',
@@ -21,6 +22,8 @@ export class RegistroAdmin implements OnInit {
   private location = inject(Location);
   //Inyectar el servicio de administradores para poder registrar y actualizar los datos del administrador
   private administradoresService = inject(AdministradoresService);
+  //Inyectar el servicio de notificaciones para mostrar mensajes al usuario
+  private notificationService = inject(NotificationService);
 
   //Declarar las variables para el formulario de registro
   public admin: any = {};
@@ -39,6 +42,7 @@ export class RegistroAdmin implements OnInit {
   ngOnInit(): void {
     //Si el rol es administrador, se inicializa el objeto admin con los datos del usuario
     this.admin = this.administradoresService.esquemaAdmin();
+    this.admin.rol = this.rol; 
     console.log('Datos del administrador:', this.admin);
   }
 
@@ -78,23 +82,40 @@ export class RegistroAdmin implements OnInit {
       return;
     }
 
+    // Validar que las contraseñas coinciden 
+    if (this.admin.password !== this.admin.confirmar_password) {
+      this.errors['confirmar_password'] = 'Las contraseñas no coinciden';
+      this.notificationService.error('Las contraseñas no coinciden');
+      this.admin.password = '';
+      this.admin.confirmar_password = '';
+      return;
+    }
+    
     //Lógica para registrar o actualizar los datos del administrador
-    // TODO: Aquí se debe implementar la lógica para registrar o actualizar los datos del administrador en el backend, utilizando el servicio de administradores.
+    this.administradoresService.registrarAdmin(this.admin).subscribe(
+      (response) => {
+        // Dentro del response se puede obtener el mensaje de éxito o error del backend, así como los datos del administrador registrado o actualizado
+        console.log('Respuesta del backend:', response);
+        this.notificationService.success('Administrador registrado correctamente');
+        this.regresar();
+      }, (error) => {
+        console.error('Error al registrar el administrador:', error);
+        this.notificationService.error('Error al registrar el administrador');
+      }
+    )
 
   }
+
 
   public actualizar(){
 
   }
 
   public soloLetras(event: KeyboardEvent): void {
-    const charCode = event.key.charCodeAt(0);
+    // Permite letras (con acentos, ñ y ü) y espacios
+    const regex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]$/;
 
-    if (
-      !(charCode >= 65 && charCode <= 90) &&
-      !(charCode >= 97 && charCode <= 122) &&
-      charCode !== 32
-    ) {
+    if (!regex.test(event.key)) {
       event.preventDefault();
     }
   }

@@ -29,12 +29,13 @@ export interface DatosMaestro {
   confirmar_password: string;
   // El calendario (datepicker) trabaja con objetos Date, por eso aceptamos Date o string
   fecha_nacimiento: Date | string;
+  edad: number;
   telefono: string;
   rfc: string;
   cubiculo: string;
   area_investigacion: number;
   // Arreglo con los nombres de las materias que seleccionó el maestro (checkbox)
-  materias_json: string[];
+  materias_array: string[];
 }
 
 // Interfaz datos de usuario de alumno

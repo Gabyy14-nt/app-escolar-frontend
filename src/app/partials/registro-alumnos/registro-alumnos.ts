@@ -4,6 +4,7 @@ import { Location } from '@angular/common';
 import { AlumnosService } from '../../services/alumnos-service';
 //Importar la interfaz de datos del alumno
 import { DatosAlumno } from '../../interfaces/usuarios.interfaces';
+import { NotificationService } from '../../services/tools/notification-service';
 
 @Component({
   selector: 'app-registro-alumnos',
@@ -21,6 +22,8 @@ export class RegistroAlumnos implements OnInit {
   private location = inject(Location);
   //Inyectar el servicio de alumnos para poder registrar y actualizar los datos del alumno
   private alumnosService = inject(AlumnosService);
+  //Inyectar el servicio de notificaciones para mostrar mensajes al usuario
+  private notificationService = inject(NotificationService);
 
   //Declarar las variables para el formulario de registro
   public alumno: any = {};
@@ -42,6 +45,7 @@ export class RegistroAlumnos implements OnInit {
   ngOnInit(): void {
     //Se inicializa el objeto alumno con el esquema vacío del servicio de alumnos
     this.alumno = this.alumnosService.esquemaAlumno();
+    this.alumno.rol = this.rol;
     console.log('Datos del alumno:', this.alumno);
   }
 
@@ -81,12 +85,31 @@ export class RegistroAlumnos implements OnInit {
       return;
     }
 
+    // Validar que las contraseñas coincidan
+    if (this.alumno.password !== this.alumno.confirmar_password) {
+      this.errors['confirmar_password'] = 'Las contraseñas no coinciden';
+      this.notificationService.error('Las contraseñas no coinciden');
+      this.alumno.password = '';
+      this.alumno.confirmar_password = '';
+      return;
+    }
+
     //Lógica para registrar o actualizar los datos del alumno
     // La fecha se convierte a texto (AAAA-MM-DD) que es el formato que espera el backend
     const datos = { ...this.alumno, fecha_nacimiento: this.formatearFecha(this.alumno.fecha_nacimiento) };
     console.log('Datos listos para enviar:', datos);
-    // TODO: Aquí se debe implementar la lógica para registrar o actualizar los datos del alumno en el backend, utilizando el servicio de alumnos.
 
+    //Lógica para registrar o actualizar los datos del alumno
+    this.alumnosService.registrarAlumno(datos).subscribe(
+      (response) => {
+        console.log('Respuesta del backend:', response);
+        this.notificationService.success('Alumno registrado correctamente');
+        this.regresar();
+      }, (error) => {
+        console.error('Error al registrar el alumno:', error);
+        this.notificationService.error('Error al registrar el alumno');
+      }
+    )
   }
 
   public actualizar(){
@@ -103,13 +126,10 @@ export class RegistroAlumnos implements OnInit {
   }
 
   public soloLetras(event: KeyboardEvent): void {
-    const charCode = event.key.charCodeAt(0);
+    // Permite letras (con acentos, ñ y ü) y espacios
+    const regex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ ]$/;
 
-    if (
-      !(charCode >= 65 && charCode <= 90) &&
-      !(charCode >= 97 && charCode <= 122) &&
-      charCode !== 32
-    ) {
+    if (!regex.test(event.key)) {
       event.preventDefault();
     }
   }
