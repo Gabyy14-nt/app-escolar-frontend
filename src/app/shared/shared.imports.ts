@@ -21,6 +21,12 @@ import {MatSelectModule} from '@angular/material/select';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatNativeDateModule} from '@angular/material/core';
 import {MatCheckboxModule} from '@angular/material/checkbox';
+//Modulos importantes para las tablas
+import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule } from '@angular/material/paginator';
+/* Layout / navegación */
+import { MatSidenavModule } from '@angular/material/sidenav';
+import {MatSortModule} from '@angular/material/sort';
 
 /* =========================
   ngx-mask (inputs de código)
@@ -35,7 +41,7 @@ import { NgxMaskDirective, NgxMaskPipe } from 'ngx-mask';
  *
  * Se importa así:
  * imports: [...SHARED_IMPORTS, HeaderApp, FooterApp]
- */
+*/
 
 export const SHARED_IMPORTS = [
   /* Angular */
@@ -45,18 +51,21 @@ export const SHARED_IMPORTS = [
   RouterModule,
   NgOptimizedImage,
   /* Angular Material */
-  MatButtonModule,
-  MatDividerModule,
-  MatIconModule,
-  MatCardModule,
-  MatInputModule,
   MatFormFieldModule,
+  MatInputModule,
+  MatSelectModule,
+  MatCheckboxModule,
+  MatButtonModule,
+  MatIconModule,
+  MatSidenavModule,
+  MatCardModule,
   MatRadioModule,
   MatDatepickerModule,
   MatNativeDateModule,
-  MatCheckboxModule,
-  MatSelectModule,
+  MatTableModule,
+  MatPaginatorModule,
   /* ngx-mask */
   NgxMaskDirective,
-  NgxMaskPipe
-]
+  NgxMaskPipe,
+  MatSortModule
+] as const;

@@ -5,6 +5,7 @@ import { AlumnosService } from '../../services/alumnos-service';
 //Importar la interfaz de datos del alumno
 import { DatosAlumno } from '../../interfaces/usuarios.interfaces';
 import { NotificationService } from '../../services/tools/notification-service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-registro-alumnos',
@@ -24,6 +25,8 @@ export class RegistroAlumnos implements OnInit {
   private alumnosService = inject(AlumnosService);
   //Inyectar el servicio de notificaciones para mostrar mensajes al usuario
   private notificationService = inject(NotificationService);
+  // Inyectar el servicio ActivatedRoute para obtener los parámetros de la URL
+  private activatedRoute = inject(ActivatedRoute);
 
   //Declarar las variables para el formulario de registro
   public alumno: any = {};
@@ -43,10 +46,16 @@ export class RegistroAlumnos implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-    //Se inicializa el objeto alumno con el esquema vacío del servicio de alumnos
-    this.alumno = this.alumnosService.esquemaAlumno();
-    this.alumno.rol = this.rol;
-    console.log('Datos del alumno:', this.alumno);
+    if (this.activatedRoute.snapshot.params['id'] !== undefined) {
+      this.editar = true;
+      this.idUser = Number(this.activatedRoute.snapshot.params['id']);
+      this.alumno = { ...this.datos_user };
+      // El calendario necesita un Date, pero el backend manda texto "AAAA-MM-DD"
+      this.alumno.fecha_nacimiento = this.aFechaLocal(this.datos_user.fecha_nacimiento);
+    } else {
+      this.alumno = this.alumnosService.esquemaAlumno();
+      this.alumno.rol = this.rol;
+    }
   }
 
   public regresar(): void {
@@ -112,8 +121,30 @@ export class RegistroAlumnos implements OnInit {
     )
   }
 
-  public actualizar(){
+  public actualizar(): void {
+    this.errors = {};
+    this.errors = this.alumnosService.validarAlumno(this.alumno, this.editar);
+    if (Object.keys(this.errors).length > 0) {
+      return;
+    }
+    const datos = { ...this.alumno, fecha_nacimiento: this.formatearFecha(this.alumno.fecha_nacimiento) };
+    this.alumnosService.actualizarAlumno(datos).subscribe({
+      next: () => {
+        this.notificationService.success('Alumno actualizado correctamente');
+        this.regresar();
+      },
+      error: () => this.notificationService.error('Error al actualizar el alumno'),
+    });
+  }
 
+  // Convierte "2004-01-01" en un Date local. Con new Date("2004-01-01") se toma como UTC
+  // y el calendario mostraría un día antes
+  private aFechaLocal(valor: Date | string): Date {
+    if (valor instanceof Date) {
+      return valor;
+    }
+    const [anio, mes, dia] = String(valor).substring(0, 10).split('-').map(Number);
+    return new Date(anio, mes - 1, dia);
   }
 
   // Convierte la fecha del calendario (Date) a texto con formato AAAA-MM-DD

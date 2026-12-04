@@ -1,0 +1,6 @@
+{
+    "compareFolders.excludeFilter": [
+        "/app\\screens\\login-screen\\login-screen.html",
+        "/app\\screens\\login-screen\\login-screen.ts"
+    ]
+}

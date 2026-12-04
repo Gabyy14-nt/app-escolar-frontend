@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { AuthService } from './auth-service';
 import { ErrorsService } from './tools/errors-service';
 import { ValidatorService } from './tools/validator-service';
-import { DatosAlumno } from '../interfaces/usuarios.interfaces';
+import { AlumnoApi, DatosAlumno } from '../interfaces/usuarios.interfaces';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
@@ -138,5 +138,25 @@ export class AlumnosService {
   public registrarAlumno(data: DatosAlumno): Observable<any> {
     // Llamada al endpoint de la API directamente en el return para registrar un nuevo alumno
     return this.http.post<any>(`${environment.url_api}/alumnos/`, data, { headers: this.getAuthHeaders() });
+  }
+
+  // Método para obtener la lista de alumnos desde la base de datos
+  public obtenerListaAlumnos(): Observable<AlumnoApi[]> {
+    return this.http.get<AlumnoApi[]>(`${environment.url_api}/lista-alumnos/`);
+  }
+
+  // Obtiene un alumno por el id de su registro (GET /alumnos/?id=)
+  public obtenerAlumnoPorId(id: number): Observable<AlumnoApi> {
+    return this.http.get<AlumnoApi>(`${environment.url_api}/alumnos/`, { params: { id } });
+  }
+
+  // Actualiza un alumno (PUT /alumnos/); el id del registro viaja en el cuerpo
+  public actualizarAlumno(data: any): Observable<any> {
+    return this.http.put<any>(`${environment.url_api}/alumnos/`, data);
+  }
+
+  // Elimina por completo al alumno (DELETE /alumnos/?id=)
+  public eliminarAlumno(id: number): Observable<any> {
+    return this.http.delete<any>(`${environment.url_api}/alumnos/`, { params: { id } });
   }
 }

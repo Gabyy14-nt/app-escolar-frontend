@@ -5,6 +5,7 @@ import { CookieService } from 'ngx-cookie-service';
 import { ErrorsService } from './tools/errors-service';
 import { ValidatorService } from './tools/validator-service';
 import { environment } from '../../environments/environment';
+import { Observable } from 'rxjs';
 
 //Estas son variables para las cookies
 const session_cookie_name = 'app-escolar-token';
@@ -24,27 +25,67 @@ export class AuthService {
   private validatorService = inject(ValidatorService);
   private errorService =  inject(ErrorsService);
 
+  // Función para validar el usuario y la contraseña
+  public validarLogin(username: string, password: string) {
+    const data = {
+      "username": username,
+      "password": password
+    };
+    const error: any = {};
+
+    if (!this.validatorService.required(data["username"])) {
+      error["username"] = this.errorService.required;
+    } else if (!this.validatorService.max(data["username"], 40)) {
+      error["username"] = this.errorService.max(40);
+    } else if (!this.validatorService.email(data['username'])) {
+      error['username'] = this.errorService.email;
+    }
+
+    if (!this.validatorService.required(data["password"])) {
+      error["password"] = this.errorService.required;
+    }
+
+    return error;
+  }
+
+  // Definir la función para enviar la solicitud de login al servidor y manejar la respuesta
+  public login(username: string, password: string) {
+    const data = {
+      "username": username,
+      "password": password
+    };
+    const jsonHeaders = {headers : new HttpHeaders({'Content-Type': 'application/json'})};
+    return this.http.post<any>(`${environment.url_api}/login/`, data, jsonHeaders);
+  }
+
+  // Cerrar sesión
+  public logout(): Observable<any> {
+    const token = this.getSessionToken();
+    const headers = new HttpHeaders({'Content-Type': 'application/json', 'Authorization': 'Bearer '+token});
+    return this.http.get<any>(`${environment.url_api}/logout/`, { headers });
+  }
+
   // Funciones para manejar las cookies de sesión y autenticación del usuario
 
-  // Esta funcion es para verificar si el usuario está autenticado
+  // Esta función es para verificar si el usuario está autenticado
   public retrieveSignedUser(){
     const token = this.getSessionToken();
     const headers = new HttpHeaders({'Authorization': 'Bearer '+token});
     return this.http.get<any>(`${environment.url_api}/me/`, { headers });
   }
 
-  // Esta funcion es para obtener el valor de una cookie por su clave
+  // Esta función es para obtener el valor de una cookie por su clave
   public getCookieValue(key:string){
     return this.cookieService.get(key);
   }
 
-  // Funcion para guardar el valor de una cookie con su clave y valor, y establecer las opciones de seguridad según el protocolo (HTTP o HTTPS)
+  // Función para guardar el valor de una cookie con su clave y valor, y establecer las opciones de seguridad según el protocolo (HTTP o HTTPS)
   public saveCookieValue(key:string, value:string){
     const secure = environment.url_api.indexOf("https")!==-1;
     this.cookieService.set(key, value, undefined, undefined, undefined, secure, secure?"None":"Lax");
   }
 
-  // Funcion para obtener el token de sesión del usuario desde la cookie correspondiente
+  // Función para obtener el token de sesión del usuario desde la cookie correspondiente
   public getSessionToken(){
     return this.cookieService.get(session_cookie_name);
   }
@@ -76,18 +117,53 @@ export class AuthService {
     return this.cookieService.get(user_email_cookie_name);
   }
 
-  // Funcion para obtener el nombre completo del usuario
+  // Función para obtener el nombre completo del usuario
   public getUserCompleteName(){
     return this.cookieService.get(user_complete_name_cookie_name);
   }
 
-  // Funcion para obtener el id del usuario
+  // Función para obtener el id del usuario
   public getUserId(){
     return this.cookieService.get(user_id_cookie_name);
   }
 
-  // Funcion para obtener el rol del usuario
+  // Función para obtener el rol del usuario
   public getUserRole(){
     return this.cookieService.get(role_name_cookie_name);
   }
-}
+
+  // ---- Role helpers (fuente única de verdad para toda la app) ----
+
+    isAdmin(): boolean {
+      return this.getUserRole() === 'administrador';
+    }
+
+    isTeacher(): boolean {
+      return this.getUserRole() === 'maestro';
+    }
+
+    isStudent(): boolean {
+      return this.getUserRole() === 'alumno';
+    }
+
+    canSeeAdminItems(): boolean {
+      return this.isAdmin();
+    }
+
+    canSeeTeacherItems(): boolean {
+      return this.isAdmin() || this.isTeacher();
+    }
+
+    canSeeStudentItems(): boolean {
+      return this.isAdmin() || this.isTeacher() || this.isStudent();
+    }
+
+    canSeeHomeItem(): boolean {
+      return this.isAdmin() || this.isTeacher() || this.isStudent();
+    }
+
+    canSeeRegisterItem(): boolean {
+      return this.isAdmin() || this.isTeacher() || this.isStudent();
+    }
+
+  }

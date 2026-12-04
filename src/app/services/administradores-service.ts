@@ -4,8 +4,8 @@ import { inject, Injectable } from '@angular/core';
 import { AuthService } from './auth-service';
 import { ErrorsService } from './tools/errors-service';
 import { ValidatorService } from './tools/validator-service';
-import { DatosAdministrador } from '../interfaces/usuarios.interfaces';
 import { environment } from '../../environments/environment';
+import { AdministradorApi, DatosAdministrador } from '../interfaces/usuarios.interfaces';
 
 @Injectable({
   providedIn: 'root',
@@ -110,7 +110,28 @@ export class AdministradoresService {
   // Creamos la función con la endpoint de la API y el método POST para enviar los datos del administrador al backend
   public registrarAdmin(data: DatosAdministrador): Observable <any> {
     // Llamada al endpoint de la API directamente en el return para registrar un nuevo administrador
-    return this.http.post<any>(`${environment.url_api}/admin/`, data, {headers:this.getAuthHeaders()});
+    return this.http.post<any>(`${environment.url_api}/admin/`, data, { headers: this.getAuthHeaders() });
+  }
+
+  // Método para obtener la lista de administradores desde la base de datos
+  public obtenerListaAdmins(): Observable<any[]> {
+    // Llamada al endpoint de la API directamente en el return para obtener la lista de administradores
+    return this.http.get<any[]>(`${environment.url_api}/lista-admins/`, { headers: this.getAuthHeaders() });
+  }
+
+  // Obtiene un administrador por el id de su registro (GET /admin/?id=)
+  public obtenerAdminPorId(id: number): Observable<AdministradorApi> {
+    return this.http.get<AdministradorApi>(`${environment.url_api}/admin/`, { params: { id } });
+  }
+
+  // Actualiza un administrador (PUT /admin/); el id del registro viaja en el cuerpo
+  public actualizarAdmin(data: any): Observable<any> {
+    return this.http.put<any>(`${environment.url_api}/admin/`, data);
+  }
+
+  // Desactiva al administrador (DELETE /admin/?id=): no se borra, solo se desactiva
+  public desactivarAdmin(id: number): Observable<any> {
+    return this.http.delete<any>(`${environment.url_api}/admin/`, { params: { id } });
   }
 
 }

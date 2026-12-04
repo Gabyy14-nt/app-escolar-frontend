@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { AuthService } from './auth-service';
 import { ErrorsService } from './tools/errors-service';
 import { ValidatorService } from './tools/validator-service';
-import { DatosMaestro } from '../interfaces/usuarios.interfaces';
+import { DatosMaestro, MaestroApi } from '../interfaces/usuarios.interfaces';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
@@ -135,11 +135,33 @@ export class MaestrosService {
     return error;
   }
 
-  
+
   // Método para registrar un nuevo maestro en la base de datos
   // Creamos la función con la endpoint de la API y el método POST para enviar los datos del maestro al backend
   public registrarMaestro(data: DatosMaestro): Observable<any> {
     // Llamada al endpoint de la API directamente en el return para registrar un nuevo maestro
     return this.http.post<any>(`${environment.url_api}/maestros/`, data, { headers: this.getAuthHeaders() });
   }
+
+  // Método para obtener la lista de maestros desde la base de datos
+  public obtenerListaMaestros(): Observable<MaestroApi[]> {
+    // Llamada al endpoint de la API directamente en el return para obtener la lista de maestros
+    return this.http.get<MaestroApi[]>(`${environment.url_api}/lista-maestros/`);
+  }
+
+    // Obtiene un maestro por el id de su registro (GET /maestros/?id=)
+  public obtenerMaestroPorID(id: number): Observable<MaestroApi> {
+    return this.http.get<MaestroApi>(`${environment.url_api}/maestros/`, { params: { id } });
+  }
+
+  // Actualiza un maestro (PUT /maestros/); el id del registro viaja en el cuerpo
+  public actualizarMaestro(data: any): Observable<any> {
+    return this.http.put<any>(`${environment.url_api}/maestros/`, data);
+  }
+
+  // Elimina por completo al maestro (DELETE /maestros/?id=)
+  public eliminarMaestro(id: number): Observable<any> {
+    return this.http.delete<any>(`${environment.url_api}/maestros/`, { params: { id } });
+  }
+
 }

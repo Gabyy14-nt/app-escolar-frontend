@@ -6,6 +6,7 @@
   justify-content: center;
   align-items: flex-start;
   background-color: #fff;
+  color: #231f20;
 }
 
 .section-registro {
@@ -185,4 +186,9 @@ mat-form-field {
   .select-materias {
     grid-template-columns: 1fr;
   }
+}
+
+.eye-icon {
+  color: #231f20;
+  cursor: pointer;
 }

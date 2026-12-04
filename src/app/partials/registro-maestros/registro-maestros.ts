@@ -5,6 +5,7 @@ import { MaestrosService } from '../../services/maestros-service';
 //Importar la interfaz de datos del maestro
 import { DatosMaestro } from '../../interfaces/usuarios.interfaces';
 import { NotificationService } from '../../services/tools/notification-service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-registro-maestros',
@@ -24,6 +25,8 @@ export class RegistroMaestros implements OnInit {
   private maestrosService = inject(MaestrosService);
   //Inyectar el servicio de notificaciones para mostrar mensajes al usuario
   private notificationService = inject(NotificationService);
+  // Inyectar el servicio ActivatedRoute para obtener los parámetros de la URL
+  private activatedRoute = inject(ActivatedRoute);
 
   //Declarar las variables para el formulario de registro
   public maestro: any = {};
@@ -70,10 +73,17 @@ export class RegistroMaestros implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-    //Se inicializa el objeto maestro con el esquema vacío del servicio de maestros
-    this.maestro = this.maestrosService.esquemaMaestro();
-    this.maestro.rol = this.rol;
-    console.log('Datos del maestro:', this.maestro);
+    if (this.activatedRoute.snapshot.params['id'] !== undefined) {
+      this.editar = true;
+      this.idUser = Number(this.activatedRoute.snapshot.params['id']);
+      this.maestro = { ...this.datos_user };
+      this.maestro.fecha_nacimiento = this.aFechaLocal(this.datos_user.fecha_nacimiento);
+      // Copia del arreglo para marcar los checkbox de las materias que ya tenía
+      this.maestro.materias_array = [...(this.datos_user.materias_array ?? [])];
+    } else {
+      this.maestro = this.maestrosService.esquemaMaestro();
+      this.maestro.rol = this.rol;
+    }
   }
 
   public regresar(): void {
@@ -138,8 +148,28 @@ export class RegistroMaestros implements OnInit {
     )
   }
 
-  public actualizar(){
+  public actualizar(): void {
+    this.errors = {};
+    this.errors = this.maestrosService.validarMaestro(this.maestro, this.editar);
+    if (Object.keys(this.errors).length > 0) {
+      return;
+    }
+    const datos = { ...this.maestro, fecha_nacimiento: this.formatearFecha(this.maestro.fecha_nacimiento) };
+    this.maestrosService.actualizarMaestro(datos).subscribe({
+      next: () => {
+        this.notificationService.success('Maestro actualizado correctamente');
+        this.regresar();
+      },
+      error: () => this.notificationService.error('Error al actualizar el maestro'),
+    });
+  }
 
+  private aFechaLocal(valor: Date | string): Date {
+    if (valor instanceof Date) {
+      return valor;
+    }
+    const [anio, mes, dia] = String(valor).substring(0, 10).split('-').map(Number);
+    return new Date(anio, mes - 1, dia);
   }
 
   // Convierte la fecha del calendario (Date) a texto con formato AAAA-MM-DD

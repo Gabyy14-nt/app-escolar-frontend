@@ -5,6 +5,7 @@ import { AdministradoresService } from '../../services/administradores-service';
 //Importar la interfaz de datos del administrador
 import { DatosAdministrador } from '../../interfaces/usuarios.interfaces';
 import { NotificationService } from '../../services/tools/notification-service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-registro-admin',
@@ -24,6 +25,8 @@ export class RegistroAdmin implements OnInit {
   private administradoresService = inject(AdministradoresService);
   //Inyectar el servicio de notificaciones para mostrar mensajes al usuario
   private notificationService = inject(NotificationService);
+  // Inyectar el servicio ActivatedRoute para obtener los parámetros de la URL
+  private activatedRoute = inject(ActivatedRoute);
 
   //Declarar las variables para el formulario de registro
   public admin: any = {};
@@ -40,10 +43,15 @@ export class RegistroAdmin implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-    //Si el rol es administrador, se inicializa el objeto admin con los datos del usuario
-    this.admin = this.administradoresService.esquemaAdmin();
-    this.admin.rol = this.rol; 
-    console.log('Datos del administrador:', this.admin);
+    if (this.activatedRoute.snapshot.params['id'] !== undefined) {
+      // Modo edición: usamos los datos que mandó la pantalla principal
+      this.editar = true;
+      this.idUser = Number(this.activatedRoute.snapshot.params['id']);
+      this.admin = { ...this.datos_user };
+    } else {
+      this.admin = this.administradoresService.esquemaAdmin();
+      this.admin.rol = this.rol;
+    }
   }
 
   public regresar(): void {
@@ -106,9 +114,19 @@ export class RegistroAdmin implements OnInit {
 
   }
 
-
-  public actualizar(){
-
+  public actualizar(): void {
+    this.errors = {};
+    this.errors = this.administradoresService.validarAdmin(this.admin, this.editar);
+    if (Object.keys(this.errors).length > 0) {
+      return;
+    }
+    this.administradoresService.actualizarAdmin(this.admin).subscribe({
+      next: () => {
+        this.notificationService.success('Administrador actualizado correctamente');
+        this.regresar();
+      },
+      error: () => this.notificationService.error('Error al actualizar el administrador'),
+    });
   }
 
   public soloLetras(event: KeyboardEvent): void {
