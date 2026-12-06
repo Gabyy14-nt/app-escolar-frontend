@@ -166,4 +166,10 @@ export class AuthService {
       return this.isAdmin() || this.isTeacher() || this.isStudent();
     }
 
+    // Las gráficas son estadísticas del sistema: solo administradores y maestros
+    canSeeGraphsItem(): boolean {
+      const rol = this.getUserRole();
+      return rol === 'administrador' || rol === 'maestro';
+    }
+
   }

@@ -78,10 +78,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./screens/maestros-screen/maestros-screen').then((m) => m.MaestrosScreen),
       },
-      // {
-      //   path: 'graficas',
-      //   loadComponent: () => import('./screens/graficas-screen/graficas-screen').then(m => m.GraficasScreen),
-      // }
+      {
+        path: 'graficas',
+        canActivate: [authGuard],
+        data: { expectedRoles: ['administrador', 'maestro'] },
+        loadComponent: () => import('./screens/graficas-screen/graficas-screen').then(m => m.GraficasScreen),
+      },
     ],
   },
 
